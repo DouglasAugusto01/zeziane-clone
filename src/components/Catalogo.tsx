@@ -62,6 +62,7 @@ function filtrosDaUrl(params: URLSearchParams): {
       tamanho: params.get("tamanho") ?? "todos",
       precoMin: params.get("precoMin") ?? "",
       precoMax: params.get("precoMax") ?? "",
+      lancamento: params.get("lancamento") === "true",
     },
     ordenacao: ORDENACOES_VALIDAS.includes(ordenacao as Ordenacao)
       ? (ordenacao as Ordenacao)
@@ -83,6 +84,7 @@ function urlDosFiltros(
   if (filtros.tamanho !== "todos") params.set("tamanho", filtros.tamanho);
   if (filtros.precoMin) params.set("precoMin", filtros.precoMin);
   if (filtros.precoMax) params.set("precoMax", filtros.precoMax);
+  if (filtros.lancamento) params.set("lancamento", "true");
   if (ordenacao !== "relevancia") params.set("ordenacao", ordenacao);
 
   const query = params.toString();
@@ -142,6 +144,7 @@ export function Catalogo({ produtos }: { produtos: Produto[] }) {
       if (filtros.cor !== "todas" && !p.cores.includes(filtros.cor)) return false;
       if (filtros.tamanho !== "todos" && !p.tamanhos.includes(filtros.tamanho))
         return false;
+      if (filtros.lancamento && !p.lancamento) return false;
 
       const precoReais = p.precoPixCentavos / 100;
       if (filtros.precoMin && precoReais < Number(filtros.precoMin)) return false;
@@ -177,7 +180,8 @@ export function Catalogo({ produtos }: { produtos: Produto[] }) {
     filtros.cor !== "todas" ||
     filtros.tamanho !== "todos" ||
     filtros.precoMin !== "" ||
-    filtros.precoMax !== "";
+    filtros.precoMax !== "" ||
+    filtros.lancamento;
 
   const limparTudo = () => {
     setBusca("");
@@ -203,11 +207,13 @@ export function Catalogo({ produtos }: { produtos: Produto[] }) {
     | "genero"
     | "cor"
     | "tamanho"
-    | "preco";
+    | "preco"
+    | "lancamento";
 
   // Apenas dados (sem funções armazenadas) — o clique é tratado por
   // removerEtiqueta() diretamente no JSX.
   const etiquetas: { chave: ChaveEtiqueta; label: string }[] = [];
+  if (filtros.lancamento) etiquetas.push({ chave: "lancamento", label: "Lançamentos" });
   if (busca.trim()) etiquetas.push({ chave: "busca", label: `"${busca.trim()}"` });
   if (filtros.marca !== "todas")
     etiquetas.push({ chave: "marca", label: filtros.marca });
@@ -236,6 +242,8 @@ export function Catalogo({ produtos }: { produtos: Produto[] }) {
       atualizarFiltros({ genero: "todos" });
     } else if (chave === "tamanho") {
       atualizarFiltros({ tamanho: "todos" });
+    } else if (chave === "lancamento") {
+      atualizarFiltros({ lancamento: false });
     } else {
       atualizarFiltros({ [chave]: "todas" });
     }

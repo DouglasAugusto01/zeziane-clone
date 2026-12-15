@@ -4,25 +4,43 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImagemLazy } from "@/components/ImagemLazy";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const INTERVALO_AUTOPLAY_MS = 6000;
 const LIMIAR_SWIPE_PX = 40;
 
-type Slide = {
-  imagem: string;
-  alt: string;
-  href?: string;
-  selo?: string;
-};
+type Slide =
+  | {
+      tipo: "imagem";
+      key: string;
+      imagem: string;
+      alt: string;
+      href?: string;
+      selo?: string;
+    }
+  | {
+      tipo: "lancamentos";
+      key: string;
+      href: string;
+    };
 
 const SLIDES: Slide[] = [
   {
+    tipo: "imagem",
+    key: "melhores-marcas",
     imagem: "/banners/hero-melhores-marcas.webp",
     alt: "As melhores marcas, os modelos mais desejados — envios em até 48h para todo o Brasil, frete grátis a partir de dois pares",
     href: "/colecao",
   },
   {
+    tipo: "lancamentos",
+    key: "lancamentos",
+    href: "/colecao?lancamento=true",
+  },
+  {
+    tipo: "imagem",
+    key: "infantil-em-breve",
     imagem: "/banners/hero-infantil-em-breve.webp",
     alt: "Calçados infantis, numeração 26 ao 33 — em breve na NOVA",
     selo: "Em breve",
@@ -85,17 +103,52 @@ export function HeroCarousel() {
     >
       <div className="relative aspect-[786/255] w-full">
         {SLIDES.map((slide, i) => {
-          const conteudo = (
-            <ImagemLazy
-              src={slide.imagem}
-              alt={slide.alt}
-              className="h-full w-full object-cover"
-            />
-          );
+          const conteudo =
+            slide.tipo === "imagem" ? (
+              <>
+                <ImagemLazy
+                  src={slide.imagem}
+                  alt={slide.alt}
+                  className="h-full w-full object-cover"
+                />
+                {slide.selo && (
+                  <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground shadow-sm sm:left-5 sm:top-5 sm:px-4 sm:py-1.5 sm:text-xs">
+                    {slide.selo}
+                  </span>
+                )}
+              </>
+            ) : (
+              <div className="flex h-full w-full items-center bg-foreground text-background">
+                <div className="flex w-full items-center justify-between gap-4 px-5 sm:px-10 md:px-14">
+                  <div className="space-y-1.5 sm:space-y-3">
+                    <p className="text-[9px] font-medium uppercase tracking-[0.25em] text-background/70 sm:text-xs sm:tracking-[0.3em]">
+                      Novidades toda semana
+                    </p>
+                    <p className="font-heading text-lg font-semibold leading-tight tracking-tight sm:text-3xl md:text-4xl">
+                      Lançamentos NOVA
+                    </p>
+                    <Button
+                      asChild
+                      size="sm"
+                      className="mt-1 rounded-full bg-background px-4 text-[11px] text-foreground hover:bg-background/85 sm:mt-2 sm:px-6 sm:text-xs"
+                    >
+                      <span>Ver lançamentos</span>
+                    </Button>
+                  </div>
+                  <div className="hidden h-full w-[40%] shrink-0 items-center py-4 sm:flex md:py-6">
+                    <ImagemLazy
+                      src="/produtos/adidas-samba-og-bambi-1.webp"
+                      alt="Adidas Samba OG, um dos lançamentos da coleção NOVA"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
 
           return (
             <div
-              key={slide.imagem}
+              key={slide.key}
               className={cn(
                 "absolute inset-0 transition-opacity duration-500",
                 i === indiceAtivo
@@ -110,12 +163,6 @@ export function HeroCarousel() {
                 </Link>
               ) : (
                 conteudo
-              )}
-
-              {slide.selo && (
-                <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground shadow-sm sm:left-5 sm:top-5 sm:px-4 sm:py-1.5 sm:text-xs">
-                  {slide.selo}
-                </span>
               )}
             </div>
           );
@@ -141,7 +188,7 @@ export function HeroCarousel() {
         <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
           {SLIDES.map((slide, i) => (
             <button
-              key={slide.imagem}
+              key={slide.key}
               type="button"
               aria-label={`Ver banner ${i + 1} de ${SLIDES.length}`}
               aria-current={i === indiceAtivo}

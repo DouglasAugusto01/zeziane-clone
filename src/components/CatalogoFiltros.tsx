@@ -10,6 +10,7 @@ export type EstadoFiltros = {
   tamanho: string;
   precoMin: string;
   precoMax: string;
+  lancamento: boolean;
 };
 
 export const FILTROS_VAZIOS: EstadoFiltros = {
@@ -20,6 +21,7 @@ export const FILTROS_VAZIOS: EstadoFiltros = {
   tamanho: "todos",
   precoMin: "",
   precoMax: "",
+  lancamento: false,
 };
 
 function GrupoFiltro({
@@ -89,6 +91,20 @@ export function CatalogoFiltros({
           Limpar filtros
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => onMudar({ lancamento: !filtros.lancamento })}
+        aria-pressed={filtros.lancamento}
+        className={cn(
+          "flex w-full items-center justify-between rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.15em] transition-colors",
+          filtros.lancamento
+            ? "border-foreground bg-foreground text-background"
+            : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+        )}
+      >
+        Lançamentos
+      </button>
 
       <GrupoFiltro
         titulo="Marca"
